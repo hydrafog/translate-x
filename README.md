@@ -53,4 +53,5 @@ go build -o bin/trx ./cmd/trx
 - `s`: Speak Source
 - `t`: Speak Translation
 - `r`: Force Refresh (Watch mode)
+- `o`: Manual OCR capture (non-watch mode)
 - `q`: Quit

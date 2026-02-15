@@ -55,50 +55,52 @@ func loadSourceTextsFromFile(path, srcCode string) ([]string, error) {
 
 func extractFinalTranslation(response, dstCode, dstName string) string {
 	lines := strings.Split(strings.ReplaceAll(response, "\r\n", "\n"), "\n")
-	
+	dstLower := strings.ToLower(dstName)
+
 	targetHeader := false
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
 		lower := strings.ToLower(trimmed)
-		
-		if strings.Contains(lower, "**target") || strings.Contains(lower, "target language") {
+
+		if strings.Contains(lower, "**target") || strings.Contains(lower, "target language") ||
+			(strings.HasPrefix(lower, "**"+dstLower) && !strings.Contains(lower, "**analysis")) {
 			targetHeader = true
 			continue
 		}
-		
+
 		if targetHeader {
 			if strings.HasPrefix(trimmed, ">") {
-				
 				return strings.TrimSpace(strings.TrimPrefix(trimmed, ">"))
 			}
-			
+
 			if strings.HasPrefix(trimmed, "**") && strings.HasSuffix(trimmed, "**") {
 				break
 			}
-			
+
 			if trimmed == "" {
 				continue
 			}
-			
 		}
 	}
-	
+
 	return ""
 }
 
-func extractCleanSource(response string) string {
+func extractCleanSource(response, srcName string) string {
 	lines := strings.Split(strings.ReplaceAll(response, "\r\n", "\n"), "\n")
-	
+	srcLower := strings.ToLower(srcName)
+
 	sourceHeader := false
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
 		lower := strings.ToLower(trimmed)
-		
-		if strings.Contains(lower, "**source") || strings.Contains(lower, "source language") {
+
+		if strings.Contains(lower, "**source") || strings.Contains(lower, "source language") ||
+			(strings.HasPrefix(lower, "**"+srcLower) && !strings.Contains(lower, "**analysis")) {
 			sourceHeader = true
 			continue
 		}
-		
+
 		if sourceHeader {
 			if strings.HasPrefix(trimmed, ">") {
 				return strings.TrimSpace(strings.TrimPrefix(trimmed, ">"))

@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func checkDependencies(imagePath string) error {
+func checkDependencies(imagePath string, speakEnabled bool) error {
 	needed := []string{"tesseract"}
 	if strings.TrimSpace(imagePath) == "" {
 		if os.Getenv("WAYLAND_DISPLAY") != "" {
@@ -19,12 +19,16 @@ func checkDependencies(imagePath string) error {
 			needed = append(needed, "maim", "slop")
 		}
 	}
+	if speakEnabled {
+		needed = append(needed, "edge-tts", "mpv")
+	}
 
 	for _, cmd := range needed {
 		if _, err := exec.LookPath(cmd); err != nil {
 			return fmt.Errorf("required dependency not found in PATH: %s", cmd)
 		}
 	}
+	debugf("dependency check OK (speak=%v, image=%q)", speakEnabled, imagePath)
 	return nil
 }
 
